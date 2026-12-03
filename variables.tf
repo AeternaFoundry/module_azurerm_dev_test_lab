@@ -18,6 +18,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dev_test_labs : (
+        can(regex("^[A-Za-z0-9_-]+$", v.name))
+      )
+    ])
+    error_message = "Lab Name can only include alphanumeric characters, underscores, hyphens."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dev_test_labs : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -42,11 +50,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dev_test_labs : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dev_test_labs : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
